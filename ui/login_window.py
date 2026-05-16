@@ -332,6 +332,10 @@ class LoginWindow(QDialog):
         """检查锁定状态"""
         lock_until = self.storage_manager.get_config("lock_until")
         
+        # 只有在登录界面才检查锁定状态
+        if not hasattr(self, 'lock_label'):
+            return
+        
         if lock_until and time.time() < lock_until:
             remaining = int(lock_until - time.time())
             minutes = remaining // 60

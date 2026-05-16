@@ -468,6 +468,10 @@ class MainWindow(QMainWindow):
     
     def refresh_list(self):
         """刷新密码列表"""
+        # 检查必要的UI元素是否存在
+        if not hasattr(self, 'search_input') or not hasattr(self, 'password_table'):
+            return
+        
         # 过滤
         search_text = self.search_input.text().lower()
         category = self.current_category
@@ -490,18 +494,19 @@ class MainWindow(QMainWindow):
             self.filtered_list.append(pwd)
         
         # 排序
-        sort_by = self.sort_combo.currentText()
-        sort_desc = self.sort_order_btn.isChecked()
-        
-        sort_key_map = {
-            "名称": "name",
-            "分类": "category",
-            "创建时间": "created_at",
-            "修改时间": "modified_at"
-        }
-        
-        sort_key = sort_key_map.get(sort_by, "modified_at")
-        self.filtered_list.sort(key=lambda x: x.get(sort_key, ""), reverse=sort_desc)
+        if hasattr(self, 'sort_combo') and hasattr(self, 'sort_order_btn'):
+            sort_by = self.sort_combo.currentText()
+            sort_desc = self.sort_order_btn.isChecked()
+            
+            sort_key_map = {
+                "名称": "name",
+                "分类": "category",
+                "创建时间": "created_at",
+                "修改时间": "modified_at"
+            }
+            
+            sort_key = sort_key_map.get(sort_by, "modified_at")
+            self.filtered_list.sort(key=lambda x: x.get(sort_key, ""), reverse=sort_desc)
         
         # 更新表格
         self.password_table.setRowCount(len(self.filtered_list))
@@ -518,15 +523,23 @@ class MainWindow(QMainWindow):
     
     def clear_detail(self):
         """清除详情面板"""
-        self.detail_name.clear()
-        self.detail_account.clear()
-        self.detail_password.clear()
-        self.detail_category.clear()
-        self.detail_notes.clear()
-        self.detail_created.clear()
-        self.detail_modified.clear()
-        self.strength_label.setText("未检测")
-        self.strength_label.setStyleSheet("")
+        if hasattr(self, 'detail_name'):
+            self.detail_name.clear()
+        if hasattr(self, 'detail_account'):
+            self.detail_account.clear()
+        if hasattr(self, 'detail_password'):
+            self.detail_password.clear()
+        if hasattr(self, 'detail_category'):
+            self.detail_category.clear()
+        if hasattr(self, 'detail_notes'):
+            self.detail_notes.clear()
+        if hasattr(self, 'detail_created'):
+            self.detail_created.clear()
+        if hasattr(self, 'detail_modified'):
+            self.detail_modified.clear()
+        if hasattr(self, 'strength_label'):
+            self.strength_label.setText("未检测")
+            self.strength_label.setStyleSheet("")
     
     def on_nav_clicked(self, key):
         """导航按钮点击事件"""
@@ -639,6 +652,9 @@ class MainWindow(QMainWindow):
     
     def toggle_password_visibility(self, checked):
         """切换密码显示/隐藏"""
+        if not hasattr(self, 'detail_password'):
+            return
+        
         if checked:
             self.detail_password.setEchoMode(QLineEdit.EchoMode.Normal)
             sender = self.sender()
@@ -693,7 +709,8 @@ class MainWindow(QMainWindow):
     def show_toast(self, message):
         """显示提示消息"""
         # 简单实现，使用状态栏
-        self.statusBar().showMessage(message, 3000)
+        if hasattr(self, 'statusBar') and self.statusBar():
+            self.statusBar().showMessage(message, 3000)
     
     def add_password(self):
         """添加密码"""
